@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #ffe0f0 0%, #fff0f5 40%, #ffd6e7 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .page { display: none; animation: fadeIn 0.6s ease; padding: 20px; min-height: 100vh; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  .floating-hearts { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+  .fh { position:absolute; animation:floatUp linear infinite; opacity:0.45; }
+  @keyframes floatUp { 0% { transform:translateY(110vh) rotate(0deg); opacity:0.45; } 100% { transform:translateY(-10vh) rotate(360deg); opacity:0; } }
+
+  /* PAGE 1 */
+  .cover { text-align:center; padding:30px 20px; position:relative; z-index:1; }
+  .cover-title { font-family:'Pacifico',cursive; font-size:30px; color:#d63068; margin-bottom:8px; }
+  .cover-name { font-family:'Pacifico',cursive; font-size:38px; color:#ff4d9e; display:block; animation:nameGlow 2s ease-in-out infinite; }
+  @keyframes nameGlow { 0%,100%{text-shadow:0 0 10px #ff4d9e44;} 50%{text-shadow:0 0 24px #ff4d9eaa;} }
+  .cover-subtitle { font-size:15px; color:#e0558a; margin:10px 0 24px; font-style:italic; }
+  .hello-kitty-big { font-size:80px; display:block; animation:bounce 1.5s ease-in-out infinite; cursor:pointer; user-select:none; }
+  @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-15px);} }
+  .tap-hint { font-size:13px; color:#c0608a; animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .tap-score { font-size:13px; color:#d63068; font-weight:700; margin-top:6px; min-height:20px; }
+  .start-btn { display:inline-block; margin-top:28px; padding:14px 36px; background:linear-gradient(135deg,#ff4d9e,#d63068); color:white; border:none; border-radius:50px; font-family:'Nunito',sans-serif; font-size:18px; font-weight:900; cursor:pointer; box-shadow:0 6px 20px rgba(214,48,104,0.4); transition:transform 0.2s, box-shadow 0.2s; }
+  .start-btn:hover { transform:scale(1.08); box-shadow:0 8px 28px rgba(214,48,104,0.5); }
+  .start-btn:active { transform:scale(0.96); }
+
+  /* PROGRESS */
+  .progress-bar-wrap { background:rgba(255,255,255,0.5); border-radius:50px; height:6px; margin-bottom:16px; position:relative; z-index:1; }
+  .progress-bar-fill { height:6px; border-radius:50px; background:linear-gradient(90deg,#ff4d9e,#d63068); transition:width 0.5s ease; }
+  .step-dots { display:flex; justify-content:center; gap:8px; margin-bottom:18px; position:relative; z-index:1; }
+  .dot { width:10px; height:10px; border-radius:50%; background:rgba(214,48,104,0.2); transition:background 0.3s; }
+  .dot.active { background:#d63068; }
+
+  /* PAGE 2 QUIZ */
+  .quiz-title { font-family:'Pacifico',cursive; font-size:24px; color:#d63068; text-align:center; margin-bottom:6px; }
+  .quiz-sub { text-align:center; font-size:14px; color:#b05080; margin-bottom:20px; font-style:italic; }
+  .question-card { background:white; border-radius:20px; padding:20px; margin-bottom:14px; box-shadow:0 4px 16px rgba(214,48,104,0.15); }
+  .q-text { font-size:16px; font-weight:700; color:#d63068; margin-bottom:14px; }
+  .options { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .opt-btn { padding:10px 6px; border:2px solid #f0a0c0; border-radius:14px; background:#fff5f8; color:#a03060; font-family:'Nunito',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s; text-align:center; }
+  .opt-btn:hover { background:#ffe0f0; border-color:#d63068; transform:scale(1.04); }
+  .opt-btn.selected { background:linear-gradient(135deg,#ff4d9e,#d63068); border-color:#d63068; color:white; transform:scale(1.04); }
+  .next-btn { display:block; width:100%; padding:14px; background:linear-gradient(135deg,#ff4d9e,#d63068); color:white; border:none; border-radius:50px; font-family:'Nunito',sans-serif; font-size:17px; font-weight:900; cursor:pointer; margin-top:10px; box-shadow:0 4px 16px rgba(214,48,104,0.4); transition:transform 0.2s; }
+  .next-btn:hover { transform:scale(1.04); }
+  .next-btn:active { transform:scale(0.97); }
+  .next-btn:disabled { background:#ddd; box-shadow:none; cursor:default; transform:none; }
+
+  /* PAGE 3 MENSAJE */
+  .msg-title { font-family:'Pacifico',cursive; font-size:26px; color:#d63068; text-align:center; margin-bottom:18px; position:relative; z-index:1; }
+  .msg-card { background:white; border-radius:22px; padding:20px; margin-bottom:14px; box-shadow:0 4px 20px rgba(214,48,104,0.13); border-left:5px solid #ff4d9e; font-size:15px; color:#333; line-height:1.75; position:relative; z-index:1; }
+  .emoji-row { display:flex; justify-content:center; gap:14px; font-size:34px; margin:16px 0; flex-wrap:wrap; position:relative; z-index:1; }
+  .emoji-btn { cursor:pointer; transition:transform 0.2s; user-select:none; display:inline-block; }
+  .emoji-btn:hover { transform:scale(1.35) rotate(12deg); }
+  .result-box { background:linear-gradient(135deg,#ffe0f0,#ffd0e8); border-radius:18px; padding:16px; text-align:center; margin:14px 0; font-weight:700; color:#d63068; font-size:15px; display:none; animation:fadeIn 0.5s ease; line-height:1.6; position:relative; z-index:1; }
+
+  /* PAGE 4 REGALO */
+  .gift-center { text-align:center; position:relative; z-index:1; }
+  .gift-title { font-family:'Pacifico',cursive; font-size:26px; color:#d63068; margin-bottom:8px; }
+  .gift-hint { font-size:14px; color:#c0608a; animation:pulse 2s ease-in-out infinite; margin-bottom:16px; }
+  .gift-box { font-size:90px; cursor:pointer; display:block; animation:giftPulse 1.8s ease-in-out infinite; user-select:none; transition:transform 0.3s; }
+  @keyframes giftPulse { 0%,100%{transform:scale(1) rotate(-2deg);} 50%{transform:scale(1.06) rotate(2deg);} }
+  .fireworks { display:none; font-size:28px; justify-content:center; gap:12px; margin:14px 0; animation:fadeIn 0.5s ease; flex-wrap:wrap; }
+  .secret-msg { display:none; background:white; border-radius:22px; padding:22px; margin-top:16px; box-shadow:0 6px 24px rgba(214,48,104,0.2); animation:reveal 0.8s cubic-bezier(0.34,1.56,0.64,1); font-size:15px; color:#333; line-height:1.8; }
+  @keyframes reveal { 0%{transform:scale(0.5);opacity:0;} 100%{transform:scale(1);opacity:1;} }
+
+  /* PAGE 5 FINAL */
+  .final-center { text-align:center; position:relative; z-index:1; }
+  .final-title { font-family:'Pacifico',cursive; font-size:28px; color:#d63068; margin-bottom:12px; }
+  .big-heart { font-size:76px; animation:heartbeat 1s ease-in-out infinite; display:block; }
+  @keyframes heartbeat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+  .result-summary { background:white; border-radius:20px; padding:20px; margin:14px 0; box-shadow:0 4px 16px rgba(214,48,104,0.15); font-size:15px; color:#333; line-height:1.75; }
+  .name-badge { display:inline-block; background:linear-gradient(135deg,#ff4d9e,#d63068); color:white; padding:5px 16px; border-radius:20px; font-weight:700; font-size:15px; margin-top:6px; }
+  .restart-btn { display:inline-block; margin-top:14px; padding:12px 28px; background:white; color:#d63068; border:2px solid #d63068; border-radius:50px; font-family:'Nunito',sans-serif; font-size:16px; font-weight:900; cursor:pointer; transition:all 0.2s; }
+  .restart-btn:hover { background:#ffe0f0; transform:scale(1.05); }
+</style>
+</head>
+<body>
+
+<div class="floating-hearts" id="fhContainer"></div>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+  <div class="cover">
+    <p class="cover-title">Para ti,</p>
+    <span class="cover-name">Eveline 🎀</span>
+    <p class="cover-subtitle">Hay algo aquí esperándote... y sospecho que lo vas a querer ver 😏</p>
+    <span class="hello-kitty-big" id="hkTap">🎀</span>
+    <p class="tap-hint">Tócame 👆</p>
+    <div class="tap-score" id="tapScore"></div>
+    <br>
+    <button class="start-btn" onclick="goTo(2)">¡Abrir mi sorpresa! 💝</button>
+  </div>
+</div>
+
+<!-- PAGE 2 QUIZ -->
+<div class="page" id="page2">
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:25%"></div></div>
+  <div class="step-dots">
+    <div class="dot active" id="d1"></div>
+    <div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div>
+    <div class="dot" id="d4"></div>
+  </div>
+  <h2 class="quiz-title">¡Un jueguito, Eveline! 🌸</h2>
+  <p class="quiz-sub">No trampes... igual ya sé más de ti de lo que crees 😏</p>
+  <div id="quizContainer"></div>
+</div>
+
+<!-- PAGE 3 MENSAJE -->
+<div class="page" id="page3">
+  <div style="position:relative;z-index:1;">
+    <h2 class="msg-title">Tengo que confesarte algo... 🫣</h2>
+
+    <div class="msg-card">
+      Mira, Eveline, no soy de los que andan escribiéndole páginas enteras a cualquiera... pero contigo algo me dijo que valía la pena. 😌
+    </div>
+
+    <div class="msg-card">
+      Y la verdad es que en estos días que llevamos hablando... ya me tienes con una sonrisita que no puedo explicar bien 😏 Tú sabes cómo son esas cosas.
+    </div>
+
+    <p style="text-align:center;font-size:14px;color:#b05080;margin:10px 0;font-style:italic;">Toca cada emoji y descubre lo que no te dije de frente 👇</p>
+
+    <div class="emoji-row">
+      <span class="emoji-btn" onclick="showResult('curioso')">🤔</span>
+      <span class="emoji-btn" onclick="showResult('coqueto')">😏</span>
+      <span class="emoji-btn" onclick="showResult('honesto')">🫶</span>
+      <span class="emoji-btn" onclick="showResult('atrevido')">🔥</span>
+    </div>
+
+    <div class="result-box" id="resultBox"></div>
+
+    <button class="next-btn" id="continueBtn3" onclick="goTo(4)" disabled>Siguiente 👉</button>
+  </div>
+</div>
+
+<!-- PAGE 4 REGALO -->
+<div class="page" id="page4">
+  <div class="gift-center">
+    <h2 class="gift-title">Hay algo para ti, Eveline 🎁</h2>
+    <p class="gift-hint">Dale toque a la caja... si te atreves 😏</p>
+    <span class="gift-box" id="giftBox" onclick="openGift()">🎁</span>
+    <div class="fireworks" id="fireworks">🎊 💖 🎉 💗 ✨ 🌸 💝 🎀</div>
+    <div class="secret-msg" id="secretMsg">
+      <p style="font-size:20px;text-align:center;margin-bottom:14px;">🌸 Solo para ti 🌸</p>
+      <p>Quería que tuvieras algo mío para que, cuando lo veas, recuerdes que hay alguien pensando en ti... aunque no lo diga todo el tiempo.</p>
+      <br>
+      <p>No sé dónde va a llegar esto, Eveline. Pero sí sé que ya me resulta difícil no querer seguir hablando contigo. Y eso no me pasa tan fácil. 😌</p>
+      <br>
+      <p style="text-align:center;font-style:italic;color:#d63068;font-size:16px;">¿Lo mejor? Que esto apenas va empezando 💕</p>
+      <br>
+      <button class="next-btn" onclick="goTo(5)" style="margin-top:8px;">Ver el final ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 5 FINAL -->
+<div class="page" id="page5">
+  <div class="final-center">
+    <h2 class="final-title">Con mucho cariño, Eveline 💝</h2>
+    <span class="big-heart">❤️</span>
+
+    <div class="result-summary" id="quizResult">
+      Gracias por llegar hasta aquí. Ya eres de mis personas favoritas, aunque aún no lo sepas del todo. 🌸
+    </div>
+
+    <div class="msg-card" style="text-align:center;">
+      <p style="font-size:16px;font-weight:700;color:#d63068;margin-bottom:8px;">Con cariño,</p>
+      <div class="name-badge">conde 🎀</div>
+      <br>
+      <p style="font-size:13px;color:#888;margin-top:10px;font-style:italic;">P.D. No es que seas especial... bueno, sí. Eso era. 😏</p>
+    </div>
+
+    <button class="restart-btn" onclick="goTo(1)">🔄 Volver al inicio</button>
+  </div>
+</div>
+
+<script>
+// Floating hearts
+const fhC = document.getElementById('fhContainer');
+const emojis = ['❤️','💖','💗','💝','💕','🌸','🎀','✨'];
+for(let i=0;i<16;i++){
+  const el = document.createElement('div');
+  el.className = 'fh';
+  el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  el.style.left = Math.random()*100+'%';
+  el.style.animationDuration = (6+Math.random()*10)+'s';
+  el.style.animationDelay = (Math.random()*8)+'s';
+  el.style.fontSize = (14+Math.random()*14)+'px';
+  fhC.appendChild(el);
+}
+
+// Tap counter — coqueto pero sin pasarse
+let tapCount = 0;
+const tapMsgs = [
+  '',
+  '¿Curiosa? 😏',
+  'Otra vez... me gusta 😌',
+  'Claramente tienes tiempo libre 😄',
+  'Okay, admito que me da ternura 🌸',
+  'Ya para... o no, sigue 😂',
+  'Eveline, por favor 💀',
+  'En serio te quedaste sin nada qué hacer hoy jaja'
+];
+document.getElementById('hkTap').onclick = function(){
+  tapCount++;
+  const d = document.getElementById('tapScore');
+  d.textContent = tapMsgs[Math.min(tapCount, tapMsgs.length-1)];
+  this.style.transform = tapCount>10 ? 'scale(1.5) rotate(20deg)' : 'scale('+(1+tapCount*0.04)+')';
+};
+
+// Quiz
+const questions = [
+  { q:'¿Qué haces un sábado sin planes? 🌸', opts:['🎬 Maratón de series','🛍️ Compras terapéuticas','😴 Dormir sin culpa','🕺 Salir a donde sea'], key:'plan' },
+  { q:'¿Cuál define tu humor? 💬', opts:['💀 Me río de todo','🥺 Soy dramática, sí','😏 Sarcástica nivel pro','🥰 Soy melosa, qué más'], key:'humor' },
+  { q:'¿Cómo sabes que alguien te está coqueteando? 😏', opts:['📱 Te escribe seguido','😂 Se ríe de todo lo tuyo','👀 Te mira diferente','🎵 Te manda canciones'], key:'coqueteo' },
+  { q:'¿Qué tipo de mensaje te derrite? 💌', opts:['💬 Largo y detallado','😜 Memes y stickers','🎵 Una canción dedicada','🌙 El de las 2am sincero'], key:'msj' }
+];
+
+let answers = {}, currentQ = 0;
+
+function renderQuiz(){
+  if(currentQ >= questions.length){ goTo(3); return; }
+  const q = questions[currentQ];
+  document.getElementById('progressBar').style.width = (((currentQ+1)/questions.length)*100)+'%';
+  for(let i=0;i<4;i++){
+    const d = document.getElementById('d'+(i+1));
+    if(d) d.className = 'dot'+(i<=currentQ?' active':'');
+  }
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="question-card">
+      <p class="q-text">${q.q}</p>
+      <div class="options">${q.opts.map(o=>`<button class="opt-btn" onclick="selectOpt(this,'${q.key}','${o}')">${o}</button>`).join('')}</div>
+    </div>
+    <button class="next-btn" id="nextQBtn" onclick="nextQ()" disabled>Siguiente 👉</button>`;
+}
+
+function selectOpt(btn, key, val){
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[key] = val;
+  document.getElementById('nextQBtn').disabled = false;
+}
+
+function nextQ(){ currentQ++; renderQuiz(); }
+
+// Emoji results — coquetos, sin decir "me gustas mucho"
+const resultMessages = {
+  'curioso':  'Que me da mucha curiosidad saber cómo eres de verdad. No la versión de redes, sino tú tú. Y eso no me pasa seguido, Eveline 🤔',
+  'coqueto':  'Que cada vez que me respondes, hay algo que me hace querer que el chat no se acabe. No lo digo por decir. 😏',
+  'honesto':  'Que en poquitos días ya me resultaste de las personas que dan buena vibra. Y eso vale bastante, te lo juro 🫶',
+  'atrevido': 'Que si estuvieras aquí en este momento, probablemente te lo diría en persona... pero por ahora te lo escribo y listo 🔥'
+};
+
+function showResult(key){
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.textContent = resultMessages[key];
+  document.getElementById('continueBtn3').disabled = false;
+}
+
+// Gift
+let giftOpened = false;
+function openGift(){
+  if(giftOpened) return;
+  giftOpened = true;
+  const gb = document.getElementById('giftBox');
+  gb.style.animation = 'none';
+  gb.textContent = '🎀';
+  gb.style.fontSize = '60px';
+  document.getElementById('fireworks').style.display = 'flex';
+  document.getElementById('secretMsg').style.display = 'block';
+}
+
+function buildResult(){
+  const r = document.getElementById('quizResult');
+  const parts = [];
+  if(answers.plan)     parts.push('un sábado ideal para ti es: '+answers.plan);
+  if(answers.humor)    parts.push('tu humor es claramente '+answers.humor);
+  if(answers.coqueteo) parts.push('y sabes que alguien te está coqueteando cuando '+answers.coqueteo);
+  if(answers.msj)      parts.push('el mensaje que más te derrite es '+answers.msj);
+  if(parts.length > 0)
+    r.innerHTML = '¡Aprendí cosas, Eveline! 🌸<br><br>'+parts.join(', ')+'.<br><br>Interesante... muy interesante 😏';
+}
+
+function goTo(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  window.scrollTo(0,0);
+  if(n===2){ currentQ=0; answers={}; renderQuiz(); }
+  if(n===5){ buildResult(); }
+}
+</script>
+</body>
+</html>
